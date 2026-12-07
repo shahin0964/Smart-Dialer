@@ -564,17 +564,7 @@ fun MoreScreen(
 
         // 9b. Themes & Caller Screen
         val themeSummary = remember(refreshKey, appSettings.callerTheme) {
-            when (appSettings.callerTheme) {
-                "IOS_GLASS" -> "iOS Glassmorphism (Apple Blur Style)"
-                "SAMSUNG_ONE_UI" -> "Samsung One UI (Midnight Slate)"
-                "CYBERPUNK_AMOLED" -> "Cyberpunk AMOLED (Pure OLED Neon)"
-                "EMERALD_AURORA" -> "Emerald Aurora (Deep Teal Gradient)"
-                "SUNSET_VELVET" -> "Sunset Velvet (Purple & Crimson)"
-                "LIGHT_PURPLE" -> "Classic Purple (Clean White & Violet)"
-                "AMOLED_BLACK" -> "Pure AMOLED Black (#000000 OLED)"
-                "ROYAL_GOLD" -> "Royal Obsidian Gold (24K Amber)"
-                else -> "Classic Dark (Default Navy)"
-            }
+            com.smartdialer.app.ui.theme.AppThemeRegistry.summary(appSettings.callerTheme)
         }
 
         MoreOptionItem(

@@ -1,15 +1,22 @@
 <resources>
+    <!--
+        Base window theme (API 26). Android 8.0 cannot draw dark navigation-bar icons
+        (android:windowLightNavigationBar needs API 27), so a dark navigation bar is used here
+        to keep the system buttons visible. API 27+ overrides live in values-v27.
+        At runtime SmartDialerTheme (Compose) switches to edge-to-edge and tints the bars
+        to whichever skin the user selected.
+    -->
     <style name="Theme.SmartDialer" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
         <item name="android:statusBarColor">#FFFFFF</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:navigationBarColor">#1E293B</item>
     </style>
 
     <style name="Theme.SmartDialer.CallScreen" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
         <item name="android:statusBarColor">#0F0C29</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">#100E2E</item>
-        <item name="android:windowLightNavigationBar">false</item>
     </style>
 </resources>

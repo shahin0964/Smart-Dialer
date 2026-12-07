@@ -528,7 +528,7 @@ fun DialerScreen(
                 backgroundColor = Sim1Blue,
                 modifier = Modifier.weight(1f),
                 onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                    view.performHapticFeedback(com.smartdialer.app.utils.HapticCompat.CONFIRM)
                     viewModel.callWithSim(context, 0)
                 }
             )
@@ -540,7 +540,7 @@ fun DialerScreen(
                 backgroundColor = Sim2Green,
                 modifier = Modifier.weight(1f),
                 onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                    view.performHapticFeedback(com.smartdialer.app.utils.HapticCompat.CONFIRM)
                     viewModel.callWithSim(context, 1)
                 }
             )
@@ -552,7 +552,7 @@ fun DialerScreen(
                 backgroundColor = IpCallPurple,
                 modifier = Modifier.weight(1f),
                 onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                    view.performHapticFeedback(com.smartdialer.app.utils.HapticCompat.CONFIRM)
                     viewModel.makeIpCall(context)
                 },
                 onLongClick = {
@@ -601,7 +601,12 @@ fun KeypadButton(
             .height(64.dp)
             .shadow(elevation = 2.dp, shape = RoundedCornerShape(32.dp)),
         shape = RoundedCornerShape(32.dp),
-        color = theme.dialpadButtonBg
+        color = theme.dialpadButtonBg,
+        // Neon rim on AMOLED skins, hairline rim on the rest – keeps keys visible on pure black
+        border = androidx.compose.foundation.BorderStroke(
+            width = if (theme.isAmoled) 1.dp else 0.5.dp,
+            color = if (theme.isAmoled) theme.primary.copy(alpha = 0.35f) else theme.divider.copy(alpha = 0.6f)
+        )
     ) {
         Box(
             modifier = Modifier

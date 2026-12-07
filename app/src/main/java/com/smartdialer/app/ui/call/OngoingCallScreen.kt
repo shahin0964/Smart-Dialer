@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -108,7 +109,8 @@ fun OngoingCallScreen(
     var showQuickRejectSheet by remember { mutableStateOf(false) }
 
     val currentTheme by AppSettingsPreferences.themeFlow.collectAsState()
-    val themePalette = AppThemeRegistry.getPalette(currentTheme)
+    // Resolved + animated palette from SmartDialerTheme (supports Material You / Auto)
+    val themePalette = com.smartdialer.app.ui.theme.LocalAppTheme.current
 
     val infiniteTransition = rememberInfiniteTransition(label = "CallerScreenAnimation")
 
@@ -171,9 +173,10 @@ fun OngoingCallScreen(
     val eq4 by infiniteTransition.animateFloat(6f, 22f, infiniteRepeatable(tween(380, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "eq4")
     val eq5 by infiniteTransition.animateFloat(3f, 14f, infiniteRepeatable(tween(460, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "eq5")
 
-    val bgBrush = if (currentTheme == "EMERALD_AURORA") {
+    val bgBrush = if (themePalette.animatedCallerBackground) {
+        // Slow drifting aurora gradient – loops seamlessly by repeating the first stop
         Brush.verticalGradient(
-            colors = listOf(Color(0xFF021B1A), Color(0xFF042F2E), Color(0xFF064E3B), Color(0xFF021B1A)),
+            colors = themePalette.callerScreenGradient + themePalette.callerScreenGradient.first(),
             startY = auroraShift,
             endY = auroraShift + 1400f
         )
@@ -181,11 +184,7 @@ fun OngoingCallScreen(
         Brush.verticalGradient(themePalette.callerScreenGradient)
     }
 
-    val buttonBgColor = when (currentTheme) {
-        "IOS_GLASS" -> Color(0x38FFFFFF)
-        "CYBERPUNK_AMOLED" -> Color(0xFF141428)
-        else -> themePalette.callerButtonBg
-    }
+    val buttonBgColor = themePalette.callerButtonBg
 
     val buttonActiveColor = themePalette.callerAccent
 
@@ -193,6 +192,7 @@ fun OngoingCallScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(bgBrush)
+            .systemBarsPadding()
             .padding(horizontal = 24.dp, vertical = 20.dp)
     ) {
         Column(
@@ -773,7 +773,7 @@ fun OngoingCallScreen(
                                     .clip(CircleShape)
                                     .background(CallEndRed)
                                     .clickable {
-                                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                        view.performHapticFeedback(com.smartdialer.app.utils.HapticCompat.CONFIRM)
                                         CallManager.reject()
                                         onDismiss()
                                     },
@@ -809,7 +809,7 @@ fun OngoingCallScreen(
                                     .clip(CircleShape)
                                     .background(CallIncomingGreen)
                                     .clickable {
-                                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                        view.performHapticFeedback(com.smartdialer.app.utils.HapticCompat.CONFIRM)
                                         CallManager.answer()
                                     },
                                 contentAlignment = Alignment.Center
@@ -919,7 +919,7 @@ fun OngoingCallScreen(
                         InCallRecordButton(
                             isRecording = callInfo.isRecording,
                             onClick = {
-                                view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                view.performHapticFeedback(com.smartdialer.app.utils.HapticCompat.CONFIRM)
                                 CallManager.toggleRecording()
                             }
                         )
@@ -945,7 +945,7 @@ fun OngoingCallScreen(
                                 .clip(CircleShape)
                                 .background(CallEndRed)
                                 .clickable {
-                                    view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                    view.performHapticFeedback(com.smartdialer.app.utils.HapticCompat.CONFIRM)
                                     CallManager.disconnect()
                                     onDismiss()
                                 },

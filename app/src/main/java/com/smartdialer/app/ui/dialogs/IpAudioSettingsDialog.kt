@@ -273,7 +273,7 @@ fun IpAudioSettingsDialog(
 
                     Button(
                         onClick = {
-                            view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                            view.performHapticFeedback(com.smartdialer.app.utils.HapticCompat.CONFIRM)
                             ipPreferences.audioInputSource = selectedInput
                             ipPreferences.audioQualityPreset = selectedQuality
                             ipPreferences.preferredCodec = selectedCodec

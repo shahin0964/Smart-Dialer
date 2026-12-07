@@ -11,6 +11,8 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -52,6 +54,13 @@ class CallActivity : ComponentActivity() {
     private val isNearEarState = MutableStateFlow(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Dark, transparent system bars on every Android version (API 26 → 15+)
+        try {
+            enableEdgeToEdge(
+                statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+                navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+            )
+        } catch (_: Throwable) { }
         super.onCreate(savedInstanceState)
 
         // Show when locked & turn screen on & keep screen on while visible

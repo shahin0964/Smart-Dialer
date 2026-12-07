@@ -198,7 +198,7 @@ fun SamsungSwipeItem(
 
                                 if (finalOffset >= triggerThreshold) {
                                     // Smoothly glide all the way across to the right edge with a glow sweep!
-                                    view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                    view.performHapticFeedback(com.smartdialer.app.utils.HapticCompat.CONFIRM)
                                     offsetX.animateTo(
                                         targetValue = itemWidthPx,
                                         animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
@@ -215,7 +215,7 @@ fun SamsungSwipeItem(
                                     )
                                 } else if (finalOffset <= -triggerThreshold) {
                                     // Smoothly glide all the way across to the left edge with a glow sweep!
-                                    view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                    view.performHapticFeedback(com.smartdialer.app.utils.HapticCompat.CONFIRM)
                                     offsetX.animateTo(
                                         targetValue = -itemWidthPx,
                                         animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
