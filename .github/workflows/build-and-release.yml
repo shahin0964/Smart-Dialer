@@ -113,16 +113,50 @@ jobs:
 
       - name: Prepare Release Notes
         run: |
-          echo "## 🚀 Smart Dialer v${{ env.VERSION_NAME }}" > release_body.md
-          echo "⚡ Automated release build for Smart Dialer." >> release_body.md
-          echo "" >> release_body.md
-          echo "### 📝 What's New & Changelog" >> release_body.md
-          git log -n 5 --pretty=format:"* %s" >> release_body.md
-          echo "" >> release_body.md
-          echo "" >> release_body.md
-          echo "---" >> release_body.md
-          echo "**Version**: \`v${{ env.VERSION_NAME }}\` (Build #${{ env.VERSION_CODE }})" >> release_body.md
-          echo "**Commit**: [${{ github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})" >> release_body.md
+          PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          if [ -n "$PREV_TAG" ]; then
+            RANGE="${PREV_TAG}..HEAD"
+          else
+            RANGE="-n 10"
+          fi
+
+          COMMITS=$(git log $RANGE --no-merges --pretty=format:"%s" | grep -v -E "\[skip ci\]|^chore\(release\): sync version\.json" || true)
+          if [ -z "$COMMITS" ]; then
+            COMMITS=$(git log -n 1 --pretty=format:"%s")
+          fi
+
+          ADDED=$(echo "$COMMITS" | grep -iE "^(feat|add|new)" | sed 's/^/* /' || true)
+          FIXED=$(echo "$COMMITS" | grep -iE "^(fix|bug|hotfix)" | sed 's/^/* /' || true)
+          UPDATED=$(echo "$COMMITS" | grep -ivE "^(feat|add|new|fix|bug|hotfix)" | sed 's/^/* /' || true)
+
+          {
+            echo "## 🚀 Smart Dialer v${{ env.VERSION_NAME }}"
+            echo "⚡ Automated release build (APK & AAB) for Smart Dialer."
+            echo ""
+            if [ -n "$ADDED" ]; then
+              echo "### ✨ Added"
+              echo "$ADDED"
+              echo ""
+            fi
+            if [ -n "$FIXED" ]; then
+              echo "### 🐛 Fixed"
+              echo "$FIXED"
+              echo ""
+            fi
+            if [ -n "$UPDATED" ]; then
+              echo "### 🔄 Updated & Improved"
+              echo "$UPDATED"
+              echo ""
+            fi
+            echo "---"
+            echo "**Version**: \`v${{ env.VERSION_NAME }}\` (Build #${{ env.VERSION_CODE }})"
+            if [ -n "$PREV_TAG" ]; then
+              echo "**Changes since**: \`$PREV_TAG\`"
+            fi
+            echo "**Commit**: [${{ github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})"
+          } > release_body.md
+
+          cat release_body.md
 
       - name: Update GitHub Release
         uses: ncipollo/release-action@v1
