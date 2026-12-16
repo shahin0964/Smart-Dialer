@@ -60,10 +60,10 @@ jobs:
             echo "KEY_PASSWORD=android" >> $GITHUB_ENV
           fi
 
-      - name: Build Android Release APK
+      - name: Build Android Release APK & AAB
         run: |
           set -o pipefail
-          ./gradlew :app:assembleRelease -PversionCode=${{ env.VERSION_CODE }} -PversionName=${{ env.VERSION_NAME }} --no-daemon --stacktrace 2>&1 | tee build_log.txt
+          ./gradlew :app:assembleRelease :app:bundleRelease -PversionCode=${{ env.VERSION_CODE }} -PversionName=${{ env.VERSION_NAME }} --no-daemon --stacktrace 2>&1 | tee build_log.txt
 
       - name: Push Error Log on Failure
         if: failure()
@@ -76,7 +76,7 @@ jobs:
           git commit -m "Auto-capture Gradle build error" || true
           git push origin build-log -f || true
 
-      - name: Prepare APK for Release
+      - name: Prepare APK & AAB for Release
         run: |
           mkdir -p release-artifacts
           echo "=== Searching for generated release APK ==="
@@ -89,12 +89,27 @@ jobs:
             cp "$APK_FILE" release-artifacts/SmartDialer-latest.apk
             cp "$APK_FILE" "release-artifacts/SmartDialer-v${{ env.VERSION_NAME }}.apk"
             echo "{\"versionCode\": ${{ env.VERSION_CODE }}, \"versionName\": \"${{ env.VERSION_NAME }}\", \"tagName\": \"v${{ env.VERSION_NAME }}\", \"name\": \"Smart Dialer v${{ env.VERSION_NAME }}\", \"apkUrl\": \"https://github.com/${{ github.repository }}/releases/download/v${{ env.VERSION_NAME }}/SmartDialer-latest.apk\"}" > release-artifacts/version.json
-            echo "Successfully prepared release artifacts"
-            ls -lh release-artifacts/
           else
             echo "::error::No APK file found in workspace after build!"
             exit 1
           fi
+
+          echo "=== Searching for generated release AAB ==="
+          AAB_FILE=$(find app/build/outputs/bundle/release -type f -name "*.aab" 2>/dev/null | head -n 1)
+          if [ -z "$AAB_FILE" ]; then
+            AAB_FILE=$(find . -type f -name "*.aab" 2>/dev/null | head -n 1)
+          fi
+          echo "Found AAB: $AAB_FILE"
+          if [ -n "$AAB_FILE" ] && [ -f "$AAB_FILE" ]; then
+            cp "$AAB_FILE" release-artifacts/SmartDialer-latest.aab
+            cp "$AAB_FILE" "release-artifacts/SmartDialer-v${{ env.VERSION_NAME }}.aab"
+          else
+            echo "::error::No AAB file found in workspace after build!"
+            exit 1
+          fi
+
+          echo "Successfully prepared release artifacts"
+          ls -lh release-artifacts/
 
       - name: Prepare Release Notes
         run: |
